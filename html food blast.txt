@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Stunting Blast • Puzzle Makanan Sehat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #cde8d5 0%, #f9e9c9 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', 'Poppins', 'Comic Neue', sans-serif;
+            padding: 20px;
+        }
+
+        /* GAME WRAPPER - GAYA PREMIUM MINIMALIS LUCU */
+        .game-wrapper {
+            max-width: 600px;
+            width: 100%;
+            background: #fffaf2;
+            border-radius: 56px;
+            box-shadow: 0 24px 40px rgba(0, 0, 0, 0.15), inset 0 1px 4px rgba(255,255,240,0.8);
+            overflow: hidden;
+            border: 1px solid #ffe0b5;
+        }
+
+        /* HEADER LUCU TAPI SIMPLE */
+        .game-header {
+            background: #fff0df;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 3px solid #ffd9a5;
+        }
+
+        .character {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 6px 18px 6px 12px;
+            border-radius: 60px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        #kikoFace {
+            font-size: 48px;
+            transition: all 0.1s ease;
+            filter: drop-shadow(2px 3px 0 #e9c891);
+        }
+
+        .name-tag {
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: #ffefcf;
+            padding: 4px 12px;
+            border-radius: 30px;
+            color: #a05e2c;
+        }
+
+        .score-panel {
+            background: #e0d6b0;
+            border-radius: 50px;
+            padding: 6px 18px;
+            text-align: center;
+            color: #4e3a24;
+            font-weight: bold;
+        }
+
+        /* BOARD PUZZLE - SEPERTI BLOCK BLAST */
+        .board-container {
+            background: #f5e9d4;
+            margin: 20px;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: inset 0 0 0 3px #fff6e6, 0 10px 18px rgba(0,0,0,0.1);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            background: #fef3e2;
+            border-radius: 28px;
+            overflow: hidden;
+            aspect-ratio: 6 / 8;
+            border: 3px solid #ffe2b5;
+        }
+
+        .cell {
+            background: #fff7ec;
+            border: 1px solid #f7e2c3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            transition: all 0.08s linear;
+            cursor: pointer;
+        }
+
+        .cell.filled {
+            background: #ddebc4;
+            border-color: #bfda9a;
+            transform: scale(0.98);
+        }
+
+        /* BLOK YANG TERSEDIA (DRAG ATAU KLIK) */
+        .blocks-panel {
+            background: #fff4e6;
+            margin: 10px 20px 20px;
+            border-radius: 48px;
+            padding: 16px;
+        }
+
+        .blocks-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #bb884c;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .blocks-container {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .block-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 6px 0 #d6b886;
+            border: 2px solid #ffe0af;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .block-card:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #d6b886;
+        }
+
+        .block-preview {
+            display: grid;
+            grid-template-columns: repeat(3, 30px);
+            gap: 3px;
+            background: #fdf5e6;
+            padding: 6px;
+            border-radius: 20px;
+        }
+
+        .mini-cell {
+            width: 30px;
+            height: 30px;
+            background: #ffe6bf;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .block-name {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #8b6946;
+        }
+
+        /* STATUS & MESSAGE */
+        .status-area {
+            background: #fff0df;
+            margin: 0 20px 20px;
+            border-radius: 36px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .message {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #875d34;
+            background: #fffae9;
+            padding: 6px 14px;
+            border-radius: 30px;
+        }
+
+        button {
+            background: #ffe0b5;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.05s linear;
+            box-shadow: 0 3px 0 #c1975a;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #c1975a;
+        }
+
+        footer {
+            background: #ffe9cf;
+            text-align: center;
+            font-size: 0.65rem;
+            padding: 12px;
+            color: #b27d48;
+        }
+
+        @keyframes popGlow {
+            0% { transform: scale(1); background: #fff2cf; }
+            50% { transform: scale(1.02); background: #f3ffcf; }
+            100% { transform: scale(1); background: #fff7ec; }
+        }
+
+        .pop-animation {
+            animation: popGlow 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="game-header">
+        <div class="character">
+            <div id="kikoFace">🐻‍❄️🌱</div>
+            <div class="name-tag">Kiko si Kecil</div>
+        </div>
+        <div class="score-panel">
+            🧩 BLAST &nbsp;|&nbsp; <span id="scoreDisplay">0</span>
+        </div>
+    </div>
+
+    <div class="board-container">
+        <div class="grid" id="gameGrid"></div>
+    </div>
+
+    <div class="blocks-panel">
+        <div class="blocks-title">✦ SERET ATAU TEKAN BLOK ✦</div>
+        <div class="blocks-container" id="blocksContainer"></div>
+    </div>
+
+    <div class="status-area">
+        <div class="message" id="statusMsg">📦 Pasang blok makanan sehat!</div>
+        <button id="resetBtn">🔄 Ulang</button>
+    </div>
+    <footer>★ susun blok bergizi • telur, ikan, sayur, buah ★ cegah stunting dengan gizi seimbang</footer>
+</div>
+
+<script>
+    // ======================= GAME BLOCK BLAST STUNTING EDITION =======================
+    // Ukuran grid 6x8 (biar mirip block blast tapi lebih panjang)
+    const ROWS = 8;
+    const COLS = 6;
+    let grid = Array(ROWS).fill().map(() => Array(COLS).fill(null)); // null = kosong, isi = nama makanan
+    
+    // Daftar blok (bentuk + makanan)
+    const blocksLibrary = [
+        { name: "Telur Gizi", shape: [[1,1]], emoji: "🥚", desc: "protein hewani" },
+        { name: "Ikan Segar", shape: [[1,1],[0,1]], emoji: "🐟", desc: "omega-3" },
+        { name: "Wortel", shape: [[1,1,1]], emoji: "🥕", desc: "vitamin A" },
+        { name: "Bayam", shape: [[1,0],[1,1]], emoji: "🍃", desc: "zat besi" },
+        { name: "Pisang", shape: [[1,1,0],[0,1,1]], emoji: "🍌", desc: "energi" },
+        { name: "Tahu", shape: [[1,1],[1,1]], emoji: "🧈", desc: "protein nabati" },
+        { name: "Susu", shape: [[1,1,1],[0,1,0]], emoji: "🥛", desc: "kalsium" },
+        { name: "Buah", shape: [[1,0],[1,1],[0,1]], emoji: "🍎", desc: "serat" }
+    ];
+    
+    let availableBlocks = [];    // menyimpan 3 blok random yang tersedia saat ini
+    let score = 0;
+    let selectedBlockIndex = null;   // untuk mode klik (bukan drag)
+    let gameOverFlag = false;
+    
+    // Elemen DOM
+    const gridContainer = document.getElementById("gameGrid");
+    const blocksContainerDiv = document.getElementById("blocksContainer");
+    const scoreDisplaySpan = document.getElementById("scoreDisplay");
+    const statusMsgDiv = document.getElementById("statusMsg");
+    const kikoFace = document.getElementById("kikoFace");
+    
+    // Helper: generate 3 blok random dari library (bisa duplicate)
+    function generateRandomBlocks() {
+        let newBlocks = [];
+        for(let i=0; i<3; i++) {
+            let randomIdx = Math.floor(Math.random() * blocksLibrary.length);
+            newBlocks.push({ ...blocksLibrary[randomIdx], id: Math.random() });
+        }
+        return newBlocks;
+    }
+    
+    // cek apakah blok bisa ditempatkan di posisi (row, col)
+    function canPlace(block, startRow, startCol) {
+        const shape = block.shape;
+        for(let r=0; r<shape.length; r++) {
+            for(let c=0; c<shape[0].length; c++) {
+                if(shape[r][c] === 1) {
+                    const targetRow = startRow + r;
+                    const targetCol = startCol + c;
+                    if(targetRow >= ROWS || targetCol >= COLS || targetRow < 0 || targetCol < 0) return false;
+                    if(grid[targetRow][targetCol] !== null) return false;
+                }
+            }
+        }
+        return true;
+    }
+    
+    // tempatkan blok di grid
+    function placeBlock(block, startRow, startCol) {
+        const shape = block.shape;
+        for(let r=0; r<shape.length; r++) {
+            for(let c=0; c<shape[0].length; c++) {
+                if(shape[r][c] === 1) {
+                    const targetRow = startRow + r;
+                    const targetCol = startCol + c;
+                    grid[targetRow][targetCol] = block.emoji;
+                }
+            }
+        }
+    }
+    
+    // cek baris/kolom penuh dan hapus (seperti block blast)
+    function clearLinesAndScore() {
+        let rowsToClear = [];
+        let colsToClear = [];
+        // cek baris penuh
+        for(let i=0; i<ROWS; i++) {
+            let full = true;
+            for(let j=0; j<COLS; j++) {
+                if(grid[i][j] === null) { full = false; break; }
+            }
+            if(full) rowsToClear.push(i);
+        }
+        // cek kolom penuh
+        for(let j=0; j<COLS; j++) {
+            let full = true;
+            for(let i=0; i<ROWS; i++) {
+                if(grid[i][j] === null) { full = false; break; }
+            }
+            if(full) colsToClear.push(j);
+        }
+        
+        let clearedCount = 0;
+        // hapus baris
+        for(let row of rowsToClear) {
+            for(let j=0; j<COLS; j++) {
+                grid[row][j] = null;
+                clearedCount++;
+            }
+        }
+        // hapus kolom
+        for(let col of colsToClear) {
+            for(let i=0; i<ROWS; i++) {
+                if(grid[i][col] !== null) {
+                    grid[i][col] = null;
+                    clearedCount++;
+                }
+            }
+        }
+        
+        if(clearedCount > 0) {
+            let points = clearedCount * 10;
+            score += points;
+            updateScoreUI();
+            statusMsgDiv.innerHTML = `✨ +${points} Nutrisi! Baris/kolom penuh! Kiko senang! ✨`;
+            kikoFace.style.transform = "scale(1.15)";
+            setTimeout(() => kikoFace.style.transform = "", 200);
+            // efek animasi grid
+            renderGridWithEffect();
+            return true;
+        }
+        return false;
+    }
+    
+    // cek apakah masih ada kemungkinan move
+    function hasAnyPossibleMove() {
+        for(let bi=0; bi<availableBlocks.length; bi++) {
+            const block = availableBlocks[bi];
+            for(let i=0; i<ROWS; i++) {
+                for(let j=0; j<COLS; j++) {
+                    if(canPlace(block, i, j)) return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    // attempt place block by index blok & posisi grid (row, col)
+    function attemptPlaceBlock(blockIdx, row, col) {
+        if(gameOverFlag) {
+            statusMsgDiv.innerHTML = "🏆 Game selesai! Tekan Ulang untuk petualangan baru!";
+            return false;
+        }
+        if(blockIdx >= availableBlocks.length) return false;
+        const block = availableBlocks[blockIdx];
+        if(canPlace(block, row, col)) {
+            placeBlock(block, row, col);
+            // hapus blok yang terpakai
+            availableBlocks.splice(blockIdx, 1);
+            // add new block
+            let newBlock = { ...blocksLibrary[Math.floor(Math.random() * blocksLibrary.length)], id: Math.random() };
+            availableBlocks.push(newBlock);
+            
+            renderGrid();
+            renderBlocksUI();
+            
+            // cek line clear
+            let cleared = clearLinesAndScore();
+            if(!cleared) {
+                statusMsgDiv.innerHTML = `🍽️ ${block.name} dimakan Kiko! +5 sehat!`;
+                score += 5;
+                updateScoreUI();
+                kikoFace.innerHTML = "🐻‍❄️🍲";
+                setTimeout(() => kikoFace.innerHTML = "🐻‍❄️🌱", 600);
+            } else {
+                // bonus tambahan biar seru
+                score += 20;
+                updateScoreUI();
+            }
+            
+            // cek game over
+            if(!hasAnyPossibleMove()) {
+                gameOverFlag = true;
+                statusMsgDiv.innerHTML = "🎉 SELAMAT! Kiko berhasil mengumpulkan cukup gizi! TERBEBAS DARI STUNTING! 🎉 Tekan Ulang untuk main lagi.";
+                kikoFace.innerHTML = "🐻‍❄️🏆✨";
+                // efek gemericik
+                for(let i=0;i<8;i++) createMiniStar();
+            } else {
+                // cek kemenangan berdasarkan score (jika mencapai 500 poin menang)
+                if(score >= 500 && !gameOverFlag) {
+                    gameOverFlag = true;
+                    statusMsgDiv.innerHTML = "🏆💖 KIKO TUMBUH TINGGI & SEHAT! BERHASIL CEGAH STUNTING! 💖🏆";
+                    kikoFace.innerHTML = "🐻‍❄️🌟💪";
+                }
+            }
+            renderGrid();
+            return true;
+        } else {
+            statusMsgDiv.innerHTML = "❌ Tidak bisa pasang di sini! Coba tempat lain.";
+            // animasi shake halus
+            const cells = document.querySelectorAll(".cell");
+            if(cells[row*COLS + col]) cells[row*COLS + col].style.backgroundColor = "#ffe0b0";
+            setTimeout(() => renderGrid(), 200);
+            return false;
+        }
+    }
+    
+    function updateScoreUI() {
+        scoreDisplaySpan.innerText = score;
+        if(score >= 300 && !gameOverFlag) {
+            statusMsgDiv.innerHTML = "🎈 Kiko makin kuat! Terus kumpulkan blok gizi!";
+        }
+    }
+    
+    // render grid ke HTML dengan event click per cell
+    function renderGrid() {
+        gridContainer.innerHTML = "";
+        for(let i=0; i<ROWS; i++) {
+            for(let j=0; j<COLS; j++) {
+                const cell = document.createElement("div");
+                cell.className = "cell";
+                if(grid[i][j] !== null) {
+                    cell.classList.add("filled");
+                    cell.innerText = grid[i][j];
+                } else {
+                    cell.innerText = "";
+                }
+                cell.addEventListener("click", (function(row, col) {
+                    return function() {
+                        if(gameOverFlag) {
+                            statusMsgDiv.innerHTML = "Game selesai. Tekan Ulang untuk petualangan baru!";
+                            return;
+                        }
+                        if(selectedBlockIndex !== null) {
+                            attemptPlaceBlock(selectedBlockIndex, row, col);
+                            selectedBlockIndex = null;
+                            // hilangkan highlight semua block card
+                            document.querySelectorAll(".block-card").forEach(card => card.style.background = "#ffffff");
+                        } else {
+                            statusMsgDiv.innerHTML = "👆 Klik dulu blok makanan yang ingin dipasang!";
+                        }
+                    };
+                })(i, j));
+                gridContainer.appendChild(cell);
+            }
+        }
+    }
+    
+    function renderGridWithEffect() {
+        renderGrid();
+        const cells = document.querySelectorAll(".cell");
+        cells.forEach(cell => cell.classList.add("pop-animation"));
+        setTimeout(() => cells.forEach(cell => cell.classList.remove("pop-animation")), 250);
+    }
+    
+    // render blocks UI dengan event click (selected mode) dan juga drag start sederhana
+    function renderBlocksUI() {
+        blocksContainerDiv.innerHTML = "";
+        availableBlocks.forEach((block, idx) => {
+            const blockCard = document.createElement("div");
+            blockCard.className = "block-card";
+            blockCard.setAttribute("data-idx", idx);
+            // preview bentuk
+            const shape = block.shape;
+            const previewDiv = document.createElement("div");
+            previewDiv.className = "block-preview";
+            for(let r=0; r<3; r++) {
+                for(let c=0; c<3; c++) {
+                    const mini = document.createElement("div");
+                    mini.className = "mini-cell";
+                    if(r < shape.length && c < shape[0].length && shape[r][c] === 1) {
+                        mini.innerText = block.emoji;
+                        mini.style.background = "#fdebb3";
+                    } else {
+                        mini.style.background = "#fff3e0";
+                        mini.innerText = "";
+                    }
+                    previewDiv.appendChild(mini);
+                }
+            }
+            const nameSpan = document.createElement("div");
+            nameSpan.className = "block-name";
+            nameSpan.innerText = `${block.name}`;
+            blockCard.appendChild(previewDiv);
+            blockCard.appendChild(nameSpan);
+            
+            // klik untuk memilih blok
+            blockCard.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if(gameOverFlag) return;
+                selectedBlockIndex = idx;
+                statusMsgDiv.innerHTML = `✅ Blok ${block.name} dipilih! Klik di papan untuk memasang.`;
+                // highlight card terpilih
+                document.querySelectorAll(".block-card").forEach(card => card.style.background = "#ffffff");
+                blockCard.style.background = "#ffe0b5";
+            });
+            // drag start untuk mobile/pc friendly (drag and drop native)
+            blockCard.setAttribute("draggable", "true");
+            blockCard.addEventListener("dragstart", (e) => {
+                if(gameOverFlag) { e.preventDefault(); return false; }
+                e.dataTransfer.setData("text/plain", idx.toString());
+                e.dataTransfer.effectAllowed = "copy";
+                blockCard.style.opacity = "0.6";
+            });
+            blockCard.addEventListener("dragend", () => blockCard.style.opacity = "");
+            blocksContainerDiv.appendChild(blockCard);
+        });
+        
+        // tambahkan event drag & drop untuk grid
+        const gridCells = document.querySelectorAll(".cell");
+        if(gridCells.length) {
+            gridContainer.addEventListener("dragover", (e) => e.preventDefault());
+            gridContainer.addEventListener("drop", (e) => {
+                e.preventDefault();
+                const blockIdxRaw = e.dataTransfer.getData("text/plain");
+                if(blockIdxRaw === "") return;
+                const blockIdx = parseInt(blockIdxRaw);
+                // cari cell target
+                const target = e.target.closest(".cell");
+                if(!target) return;
+                const allCells = [...document.querySelectorAll(".cell")];
+                const cellIndex = allCells.indexOf(target);
+                if(cellIndex !== -1) {
+                    const row = Math.floor(cellIndex / COLS);
+                    const col = cellIndex % COLS;
+                    attemptPlaceBlock(blockIdx, row, col);
+                }
+            });
+        }
+    }
+    
+    function createMiniStar() {
+        const star = document.createElement("div");
+        star.innerText = "⭐";
+        star.style.position = "fixed";
+        star.style.left = Math.random() * window.innerWidth + "px";
+        star.style.top = Math.random() * 300 + "px";
+        star.style.fontSize = "18px";
+        star.style.pointerEvents = "none";
+        star.style.zIndex = "9999";
+        star.style.opacity = "0.8";
+        star.style.transition = "all 0.7s";
+        document.body.appendChild(star);
+        setTimeout(() => { star.style.opacity = "0"; star.style.transform = "translateY(-40px)"; }, 50);
+        setTimeout(() => star.remove(), 800);
+    }
+    
+    function resetGame() {
+        grid = Array(ROWS).fill().map(() => Array(COLS).fill(null));
+        availableBlocks = generateRandomBlocks();
+        score = 0;
+        gameOverFlag = false;
+        selectedBlockIndex = null;
+        updateScoreUI();
+        renderGrid();
+        renderBlocksUI();
+        statusMsgDiv.innerHTML = "📦 Game baru! Pasang blok makanan sehat, ciptakan baris/kolom penuh, kalahkan stunting!";
+        kikoFace.innerHTML = "🐻‍❄️🌱";
+    }
+    
+    // init
+    resetGame();
+    // tambahkan event untuk reset button
+    document.getElementById("resetBtn").addEventListener("click", resetGame);
+</script>
+</body>
+</html>
